@@ -1,0 +1,349 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TripGuard · 行程防崩盾 — 联程级联延误与费率悬崖调度台</title>
+  <link rel="stylesheet" href="/styles/tokens.css" />
+  <link rel="stylesheet" href="/styles/app.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand-group">
+      <div class="brand-mark" aria-hidden="true">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none">
+          <path d="M12 2L4 5.5V11.5C4 16.8 7.4 21.3 12 22.8C16.6 21.3 20 16.8 20 11.5V5.5L12 2Z" stroke="#22d3ee" stroke-width="1.8" fill="rgba(34,211,238,0.14)" />
+          <path d="M8.5 12.2L10.8 14.5L15.8 9.2" stroke="#34d399" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+        </svg>
+      </div>
+      <div>
+        <h1 class="brand-title">
+          <span>TripGuard · 行程防崩盾</span>
+          <span class="brand-subtitle">1-min 精确 PMF 级联 · 贝叶斯枢纽耦合 · 费率悬崖最优停止</span>
+        </h1>
+      </div>
+    </div>
+
+    <div class="telemetry-strip">
+      <div class="telemetry-pill">
+        <span class="label">场景</span>
+        <span id="hdrScenario" class="mono">加载中...</span>
+      </div>
+      <div class="telemetry-pill">
+        <span class="label">as_of</span>
+        <span id="hdrClock" class="mono">—</span>
+      </div>
+      <div class="telemetry-pill">
+        <span class="label">snapshot</span>
+        <span id="hdrSnapshot" class="mono">—</span>
+      </div>
+      <div class="telemetry-pill">
+        <span class="label">CAS</span>
+        <span id="hdrCas" class="mono">rev 0, seq 0</span>
+      </div>
+      <div class="telemetry-pill stale-warn" id="hdrStale" style="display:none;">
+        <span class="status-dot"></span> 建议已过期 · 需重规划
+      </div>
+      <div class="telemetry-pill offline-ready" id="hdrOffline">
+        <span class="status-dot"></span> offline-ready
+      </div>
+    </div>
+
+    <nav class="view-tabs" aria-label="视图切换">
+      <button type="button" class="view-tab active" data-view="control">调度控制室</button>
+      <button type="button" class="view-tab" data-view="benchmark">基准实验室</button>
+    </nav>
+  </header>
+
+  <main class="shell">
+    <section id="scenarioBar" class="scenario-bar" aria-label="四大黄金演示场景"></section>
+
+    <div id="globalBanner" class="alert-banner hidden" role="status" aria-live="polite"></div>
+
+    <!-- ==================== Primary Control-Room View ==================== -->
+    <section id="controlView" class="view-section">
+      <div class="control-grid">
+        <div class="main-column">
+          <!-- Decision Cliff Hero Card -->
+          <article class="panel hero-panel" data-evidence-target="hero">
+            <div class="hero-top">
+              <div class="hero-rec-block">
+                <div class="hero-kicker">DECISION CLIFF OPTIMAL STOPPING · 费率悬崖最优决策</div>
+                <div class="hero-rec-row">
+                  <span id="heroRecChip" class="rec-chip HOLD_UNTIL_CLIFF">计算中...</span>
+                  <h2 id="heroHeadline" class="hero-headline">正在载入联程风险评估...</h2>
+                </div>
+                <p id="heroDesc" class="hero-desc">所有期望损失均采用 1 分钟离散卷积与向后诱导 Bellman 最优停止精确求解。</p>
+              </div>
+              <div class="cliff-clock-box" data-evidence-target="cliff-clock">
+                <div class="cliff-clock-label">DECISION CLIFF AT (t*)</div>
+                <div id="heroCliffTime" class="cliff-clock-value mono">—</div>
+                <div id="heroCliffSub" class="cliff-clock-sub">等待计算</div>
+              </div>
+            </div>
+
+            <div id="abortNotice" class="abort-notice hidden"></div>
+
+            <div class="kpi-grid">
+              <div class="kpi-card" data-evidence-target="kpi-loss">
+                <span class="kpi-label">期望总损失（含效用）</span>
+                <span id="kpiExpectedLoss" class="kpi-value mono">—</span>
+                <span class="kpi-sub">expected_loss_cny</span>
+              </div>
+              <div class="kpi-card" data-evidence-target="kpi-cash">
+                <span class="kpi-label">期望现金净支出</span>
+                <span id="kpiCashLoss" class="kpi-value mono">—</span>
+                <span class="kpi-sub">expected_cash_loss_cny</span>
+              </div>
+              <div class="kpi-card" data-evidence-target="kpi-ontime">
+                <span class="kpi-label">准点赴约概率</span>
+                <span id="kpiOnTime" class="kpi-value mono good">—</span>
+                <span class="kpi-sub">on_time_prob</span>
+              </div>
+              <div class="kpi-card" data-evidence-target="kpi-strand">
+                <span class="kpi-label">滞留 / 主动放弃</span>
+                <span id="kpiStrand" class="kpi-value mono">—</span>
+                <span class="kpi-sub">strand / abort_prob</span>
+              </div>
+              <div class="kpi-card" data-evidence-target="kpi-savings">
+                <span class="kpi-label">相对硬扛节省</span>
+                <span id="kpiSavings" class="kpi-value mono cyan">—</span>
+                <span id="kpiSavingsSub" class="kpi-sub">savings_vs_hold_cny</span>
+              </div>
+            </div>
+
+            <div class="breakdown-section" data-evidence-target="breakdown-box">
+              <div class="breakdown-head">
+                <strong id="breakdownTitle">损失审计拆解 · LossBreakdown</strong>
+                <span id="breakdownTotal" class="mono panel-sub">—</span>
+              </div>
+              <div id="breakdownBar" class="breakdown-bar" role="img" aria-label="期望损失组成条"></div>
+              <div id="breakdownLegend" class="breakdown-legend"></div>
+            </div>
+          </article>
+
+          <!-- Interactive Controls & Live Disruption Injection -->
+          <article class="panel">
+            <div class="controls-grid">
+              <div class="control-box" data-evidence-target="posterior-box">
+                <div class="control-box-head">
+                  <span class="control-title">枢纽相关性耦合 (κ) 与 5 态贝叶斯后验</span>
+                  <span id="severeRiskReadout" class="mono panel-sub">严重+极端: —</span>
+                </div>
+                <div class="kappa-row">
+                  <input id="kappaSlider" class="kappa-slider" type="range" min="0" max="1" step="0.01" value="0.94" aria-label="枢纽相关性耦合系数 kappa" />
+                  <span id="kappaReadout" class="kappa-readout mono">κ = 0.94</span>
+                </div>
+                <div style="display:flex;gap:6px;flex-wrap:wrap;">
+                  <button type="button" class="btn btn-sm" data-kappa-preset="0">κ=0 独立基线</button>
+                  <button type="button" class="btn btn-sm" data-kappa-preset="default">场景默认 κ</button>
+                  <button type="button" class="btn btn-sm" data-kappa-preset="0.95">κ=0.95 强风暴耦合</button>
+                </div>
+                <div id="posteriorBars" class="posterior-bars"></div>
+              </div>
+
+              <div class="control-box">
+                <div class="control-box-head">
+                  <span class="control-title">实时扰动注入与 CAS 原子重规划</span>
+                  <label class="persist-toggle">
+                    <input id="persistToggle" type="checkbox" checked />
+                    <span>持久化至计划 (CAS)</span>
+                  </label>
+                </div>
+                <div class="disruption-actions">
+                  <button type="button" id="btnInjectDelay" class="btn btn-amber">⏱ 正班延误 +25m</button>
+                  <button type="button" id="btnInjectSignal" class="btn btn-rose">⚡ 触发枢纽预警信号</button>
+                  <button type="button" id="btnInjectPosition" class="btn btn-emerald">🚇 上报接驳在途进度</button>
+                  <button type="button" id="btnInjectClock" class="btn">🕒 推进时钟 +15m</button>
+                </div>
+                <div class="disruption-actions">
+                  <button type="button" id="btnReplanNow" class="btn btn-primary btn-sm">🔄 立即 CAS 重规划 (/replan)</button>
+                  <button type="button" id="btnReplayLastEvent" class="btn btn-sm" disabled>🔁 幂等重放上条 event_id</button>
+                  <button type="button" id="btnResetScenario" class="btn btn-sm">↺ 重置当前场景</button>
+                </div>
+                <div id="eventStatusLine" class="event-log-line"></div>
+              </div>
+            </div>
+          </article>
+
+          <!-- Multi-Leg Domino Timeline -->
+          <article class="panel" data-evidence-target="timeline-panel">
+            <div class="panel-header">
+              <div>
+                <h3 class="panel-title">多段联程多米诺级联时间线</h3>
+                <span class="panel-sub">展示连续接驳、正班/候补时刻表、硬检票/登机截点、酒店免费退订线及每段赶上概率</span>
+              </div>
+              <div class="timeline-legend">
+                <span class="legend-item"><span class="legend-swatch" style="background:#38bdf8;"></span>连续段</span>
+                <span class="legend-item"><span class="legend-swatch" style="background:#22d3ee;"></span>正班时刻</span>
+                <span class="legend-item"><span class="legend-swatch" style="background:#fbbf24;"></span>截点/悬崖</span>
+                <span class="legend-item"><span class="legend-swatch" style="background:#a78bfa;"></span>酒店免费线</span>
+                <span class="legend-item"><span class="legend-swatch" style="background:#fb7185;"></span>会议死线</span>
+              </div>
+            </div>
+            <div id="timelineChart" class="chart-host"></div>
+          </article>
+
+          <!-- Two-Column Charts: Arrival PMF & Fee-Cliff Curve -->
+          <div class="charts-two-col">
+            <article class="panel" data-evidence-target="pmf-panel">
+              <div class="panel-header">
+                <div>
+                  <h3 class="panel-title">终点到达 PMF 与滞留吸收分布</h3>
+                  <span class="panel-sub">实心柱: 当前策略 · 紫虚线: κ=0 硬扛基线 · 右槽: STRANDED/溢出守恒质量</span>
+                </div>
+              </div>
+              <div id="pmfChart" class="chart-host"></div>
+            </article>
+
+            <article class="panel" data-evidence-target="cliff-panel">
+              <div class="panel-header">
+                <div>
+                  <h3 class="panel-title">分段费率悬崖与强制延迟损失 W(t)</h3>
+                  <span class="panel-sub">12306/航司/酒店阶梯退改费率叠加 Bellman 强制延迟损失曲线</span>
+                </div>
+              </div>
+              <div id="cliffChart" class="chart-host"></div>
+            </article>
+          </div>
+
+          <!-- Pareto Frontier & Strategy Comparison Table -->
+          <div class="charts-two-col">
+            <article class="panel" data-evidence-target="pareto-panel">
+              <div class="panel-header">
+                <div>
+                  <h3 class="panel-title">期望损失 vs 准点率帕累托前沿</h3>
+                  <span class="panel-sub">点击任意策略圆点或前沿菱形切换上方损失拆解与 PMF 视图</span>
+                </div>
+              </div>
+              <div id="paretoChart" class="chart-host"></div>
+            </article>
+
+            <article class="panel" data-evidence-target="strategy-table-panel">
+              <div class="panel-header">
+                <div>
+                  <h3 class="panel-title">候选策略对比矩阵</h3>
+                  <span class="panel-sub">现金损失与效用总损失分离核算，单次计费审计守恒</span>
+                </div>
+              </div>
+              <div class="table-wrap">
+                <table class="data-table">
+                  <thead>
+                    <tr>
+                      <th>策略</th>
+                      <th>期望总损</th>
+                      <th>现金支出</th>
+                      <th>准点率</th>
+                      <th>迟到率</th>
+                      <th>滞留率</th>
+                      <th>放弃率</th>
+                    </tr>
+                  </thead>
+                  <tbody id="strategyTableBody"></tbody>
+                </table>
+              </div>
+            </article>
+          </div>
+        </div>
+
+        <!-- ==================== Streaming Grounded Copilot Drawer ==================== -->
+        <aside class="panel copilot-panel" aria-label="零幻觉副驾">
+          <div class="copilot-head">
+            <div>
+              <h2 class="panel-title">零幻觉调度副驾 · Copilot</h2>
+              <span class="panel-sub">SSE 流式输出 · 点击证据胶囊高亮字段</span>
+            </div>
+            <button type="button" id="copilotReplanBtn" class="btn btn-primary btn-sm">重规划</button>
+          </div>
+
+          <div id="copilotPrompts" class="copilot-prompts"></div>
+
+          <div id="copilotMessages" class="copilot-messages" aria-live="polite"></div>
+
+          <div id="evidenceInspector" class="evidence-inspector hidden"></div>
+
+          <form id="copilotForm" class="copilot-form">
+            <div class="copilot-input-row">
+              <input id="copilotInput" class="copilot-input" type="text" placeholder="追问费率悬崖、后验风险或策略差异..." autocomplete="off" />
+              <button type="submit" class="btn btn-primary">发送</button>
+            </div>
+            <div class="copilot-toolbar">
+              <label class="persist-toggle">
+                <input id="copilotStreamToggle" type="checkbox" checked />
+                <span>SSE 流式模式 (stream=true)</span>
+              </label>
+              <span class="mono">只读核验 · 不改真实票务</span>
+            </div>
+          </form>
+        </aside>
+      </div>
+    </section>
+
+    <!-- ==================== Benchmark Lab View ==================== -->
+    <section id="benchmarkView" class="view-section hidden">
+      <article class="panel" style="margin-bottom:16px;">
+        <div class="panel-header">
+          <div>
+            <h2 class="panel-title">可复现合成压力测试实验室 · Benchmark Lab</h2>
+            <span class="panel-sub">4 大黄金场景 + 400 随机压力场景 + N=20,000 蒙特卡洛交叉校准（仅验证模型精确性与校准度）</span>
+          </div>
+          <span id="benchSyntheticBadge" class="synthetic-badge mono">synthetic_ground_truth · seed=20261231</span>
+        </div>
+
+        <div class="bench-hero-grid">
+          <div class="kpi-card">
+            <span class="kpi-label">400 压力场景 DP 均省（vs 硬扛）</span>
+            <span id="benchKpiSaving" class="kpi-value mono cyan">—</span>
+            <span class="kpi-sub">0/400 劣于基线</span>
+          </div>
+          <div class="kpi-card">
+            <span class="kpi-label">400 压力平均损失（DP vs Hold）</span>
+            <span id="benchKpiLoss" class="kpi-value mono" style="font-size:15px;">—</span>
+            <span class="kpi-sub">包含 82/400 相关性翻转案例</span>
+          </div>
+          <div class="kpi-card">
+            <span class="kpi-label">校准误差 ECE₁₀（精确 vs κ=0）</span>
+            <span id="benchKpiCalib" class="kpi-value mono good" style="font-size:15px;">—</span>
+            <span class="kpi-sub">Brier 与 ECE 显著降低</span>
+          </div>
+          <div class="kpi-card">
+            <span class="kpi-label">最大守恒误差 / MC 最大概率偏差</span>
+            <span id="benchKpiMass" class="kpi-value mono" style="font-size:15px;">—</span>
+            <span class="kpi-sub">阈值 &lt;1e-12 / &lt;0.015</span>
+          </div>
+        </div>
+
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>测试集 (Cohort)</th>
+                <th>模型 / 策略</th>
+                <th>平均损失 (¥)</th>
+                <th>平均准点率</th>
+                <th>平均滞留率</th>
+                <th>Brier ↓</th>
+                <th>ECE₁₀ ↓</th>
+                <th>相对硬扛均省</th>
+              </tr>
+            </thead>
+            <tbody id="benchTableBody"></tbody>
+          </table>
+        </div>
+      </article>
+
+      <article class="panel">
+        <div class="panel-header">
+          <div>
+            <h3 class="panel-title">四大黄金演示案例 · Golden Regression Suite</h3>
+            <span class="panel-sub">涵盖费率悬崖最优停止、枢纽风暴关联翻转、地铁切网约车救援、不可挽回滞留止损</span>
+          </div>
+        </div>
+        <div id="benchGoldenGrid" class="bench-golden-grid"></div>
+      </article>
+    </section>
+  </main>
+
+  <script type="module" src="/js/app.js"></script>
+</body>
+</html>

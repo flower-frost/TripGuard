@@ -1,0 +1,76 @@
+/* TripGuard (行程防崩盾) — Control-Room Design Tokens
+ * 100% Offline Local System Typography & High-Contrast Transit Palette
+ */
+
+:root {
+  color-scheme: dark;
+
+  /* Core Dark-Slate Transit Control-Room Surfaces */
+  --bg-canvas: #070c14;
+  --bg-panel: #0d1522;
+  --bg-panel-elevated: #121d2f;
+  --bg-panel-hover: #17253b;
+  --bg-inset: #09101b;
+  --bg-glass: rgba(13, 21, 34, 0.88);
+
+  /* Crisp Borders */
+  --border-subtle: rgba(148, 163, 184, 0.14);
+  --border-default: rgba(148, 163, 184, 0.24);
+  --border-strong: rgba(56, 189, 248, 0.45);
+
+  /* Typography Ink Hierarchy */
+  --ink-primary: #f1f5f9;
+  --ink-secondary: #cbd5e1;
+  --ink-muted: #8b9bb4;
+  --ink-dim: #64748b;
+
+  /* Control-Room Semantic Signals: Cyan / Amber / Rose / Emerald */
+  --accent-cyan: #22d3ee;
+  --accent-cyan-soft: rgba(34, 211, 238, 0.14);
+  --accent-cyan-border: rgba(34, 211, 238, 0.42);
+
+  --accent-emerald: #34d399;
+  --accent-emerald-soft: rgba(52, 211, 153, 0.14);
+  --accent-emerald-border: rgba(52, 211, 153, 0.42);
+
+  --accent-amber: #fbbf24;
+  --accent-amber-soft: rgba(251, 191, 36, 0.15);
+  --accent-amber-border: rgba(251, 191, 36, 0.45);
+
+  --accent-rose: #fb7185;
+  --accent-rose-soft: rgba(251, 113, 133, 0.15);
+  --accent-rose-border: rgba(251, 113, 133, 0.45);
+
+  --accent-violet: #a78bfa;
+  --accent-violet-soft: rgba(167, 139, 250, 0.15);
+  --accent-violet-border: rgba(167, 139, 250, 0.42);
+
+  /* Local System Font Stacks (Zero CDN) */
+  --font-sans: ui-sans-serif, system-ui, -apple-system, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Segoe UI", sans-serif;
+  --font-mono: ui-monospace, "Cascadia Code", "JetBrains Mono", "SFMono-Regular", Consolas, "Liberation Mono", monospace;
+
+  /* Scale & Radii */
+  --radius-xs: 6px;
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+  --radius-pill: 999px;
+
+  /* Spacing */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+
+  /* Elevation */
+  --shadow-card: 0 10px 30px rgba(2, 6, 23, 0.45);
+  --shadow-glow-cyan: 0 0 0 2px rgba(34, 211, 238, 0.55), 0 0 24px rgba(34, 211, 238, 0.28);
+  --shadow-glow-amber: 0 0 0 2px rgba(251, 191, 36, 0.55), 0 0 24px rgba(251, 191, 36, 0.22);
+
+  /* Transitions */
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --dur-fast: 140ms;
+  --dur-med: 240ms;
+}

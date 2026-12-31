@@ -1,1 +1,1 @@
-"""FastAPI HTTP + SSE API layer and static SPA host."""
+"""HTTP API package for TripGuard (intentionally avoids eager circular imports)."""

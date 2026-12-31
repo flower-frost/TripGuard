@@ -1,0 +1,122 @@
+{
+  "seed": 20261231,
+  "monte_carlo_n": 20000,
+  "golden_count": 4,
+  "stress_count": 400,
+  "synthetic": true,
+  "rows": [
+    {
+      "cohort": "golden",
+      "model": "naive_linear_sum",
+      "sample_count": 4,
+      "mean_loss_cny": 445.7872808757727,
+      "mean_on_time_prob": 0.5619811323635989,
+      "mean_strand_prob": 0.0,
+      "brier": 0.29962905273298085,
+      "ece": 0.20133892806916925,
+      "mean_saving_cny": null
+    },
+    {
+      "cohort": "golden",
+      "model": "independent_kappa_0",
+      "sample_count": 4,
+      "mean_loss_cny": 535.6412908458321,
+      "mean_on_time_prob": 0.530533585923,
+      "mean_strand_prob": null,
+      "brier": 0.2111961010701353,
+      "ece": 0.16939608592300004,
+      "mean_saving_cny": 641.3900214630751
+    },
+    {
+      "cohort": "golden",
+      "model": "hold_forever",
+      "sample_count": 4,
+      "mean_loss_cny": 1177.0313123089072,
+      "mean_on_time_prob": 0.3601287976479268,
+      "mean_strand_prob": 0.3075829271506165,
+      "brier": 0.15005090657088194,
+      "ece": 0.001288202352073233,
+      "mean_saving_cny": 0.0
+    },
+    {
+      "cohort": "golden",
+      "model": "panic_rebook_now",
+      "sample_count": 4,
+      "mean_loss_cny": 941.7981993983403,
+      "mean_on_time_prob": null,
+      "mean_strand_prob": null,
+      "brier": null,
+      "ece": null,
+      "mean_saving_cny": 235.2331129105669
+    },
+    {
+      "cohort": "golden",
+      "model": "fee_cliff_optimal_stopping",
+      "sample_count": 4,
+      "mean_loss_cny": 483.58579621577854,
+      "mean_on_time_prob": 0.6516212900060241,
+      "mean_strand_prob": 0.008071676577669901,
+      "brier": 0.0837866115269984,
+      "ece": 0.0008462900060240697,
+      "mean_saving_cny": 693.4455160931286
+    },
+    {
+      "cohort": "stress",
+      "model": "naive_linear_sum",
+      "sample_count": 400,
+      "mean_loss_cny": 349.7977491791782,
+      "mean_on_time_prob": 0.6723951580286139,
+      "mean_strand_prob": 0.0,
+      "brier": 0.32289462773827,
+      "ece": 0.25128040802861396,
+      "mean_saving_cny": null
+    },
+    {
+      "cohort": "stress",
+      "model": "independent_kappa_0",
+      "sample_count": 400,
+      "mean_loss_cny": 519.1968156149455,
+      "mean_on_time_prob": 0.5161160344044999,
+      "mean_strand_prob": null,
+      "brier": 0.1931704601892791,
+      "ece": 0.09548985181049979,
+      "mean_saving_cny": 528.8713881199196
+    },
+    {
+      "cohort": "stress",
+      "model": "hold_forever",
+      "sample_count": 400,
+      "mean_loss_cny": 1048.0682037348652,
+      "mean_on_time_prob": 0.4211169494481623,
+      "mean_strand_prob": 0.26613885852643865,
+      "brier": 0.16237580981056232,
+      "ece": 0.0002042496470603319,
+      "mean_saving_cny": 0.0
+    },
+    {
+      "cohort": "stress",
+      "model": "panic_rebook_now",
+      "sample_count": 400,
+      "mean_loss_cny": 1027.6123514579613,
+      "mean_on_time_prob": null,
+      "mean_strand_prob": null,
+      "brier": null,
+      "ece": null,
+      "mean_saving_cny": 20.455852276903897
+    },
+    {
+      "cohort": "stress",
+      "model": "fee_cliff_optimal_stopping",
+      "sample_count": 400,
+      "mean_loss_cny": 498.25152648387535,
+      "mean_on_time_prob": 0.6224667168843065,
+      "mean_strand_prob": 0.009318652266262136,
+      "brier": 0.09074243225890175,
+      "ece": 0.0002518301105110658,
+      "mean_saving_cny": 549.8166772509899
+    }
+  ],
+  "max_mass_error": 4.440892098500626e-16,
+  "max_mc_on_time_error": 0.008009000000000155,
+  "max_mc_strand_error": 0.008550000000000002
+}
